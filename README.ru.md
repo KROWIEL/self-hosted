@@ -10,7 +10,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-[Сайт](https://krowiel.github.io/self-hosted/ru/) · [Установка](docs/INSTALL.ru.md) · [Релизы](https://github.com/KROWIEL/self-hosted/releases) · [English](README.md) · **Русский**
+[Сайт](https://asadykau.by/ru/#self-hosted) · [Установка](docs/INSTALL.ru.md) · [Релизы](https://github.com/KROWIEL/self-hosted/releases) · [English](README.md) · **Русский**
 
 </div>
 

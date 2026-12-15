@@ -10,7 +10,7 @@ An open-source, self-hosted alternative to Heroku, Vercel and Coolify.
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-[Website](https://krowiel.github.io/self-hosted/) · [Install guide](docs/INSTALL.md) · [Releases](https://github.com/KROWIEL/self-hosted/releases) · **English** · [Русский](README.ru.md)
+[Website](https://asadykau.by/#self-hosted) · [Install guide](docs/INSTALL.md) · [Releases](https://github.com/KROWIEL/self-hosted/releases) · **English** · [Русский](README.ru.md)
 
 </div>
 
