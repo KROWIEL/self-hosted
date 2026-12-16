@@ -73,6 +73,12 @@ export class ProjectsController {
     return this.projects.get(id, req.user);
   }
 
+  @Get(':id/map')
+  @ProjectRole(MemberRole.VIEWER, 'project')
+  map(@Param('id') id: string) {
+    return this.projects.map(id);
+  }
+
   @Patch(':id/limits')
   @ProjectRole(MemberRole.ADMIN, 'project')
   updateLimits(@Param('id') id: string, @Body() dto: UpdateProjectLimitsDto) {

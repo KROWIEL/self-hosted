@@ -1,11 +1,20 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { desc, eq, inArray } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull } from 'drizzle-orm';
 import os from 'node:os';
 import { DRIZZLE, Database } from '../../db/database.module';
-import { managedDatabases, nodes, projects, services } from '../../db/schema';
+import {
+  domains,
+  envVars,
+  managedDatabases,
+  nodes,
+  projects,
+  services,
+} from '../../db/schema';
 import { AgentClient } from '../nodes/agent.client';
 import { Actor, MembersService } from '../members/members.service';
 import { ProjectErrors } from '../../common/errors/app-errors';
+import { CryptoService } from '../../common/crypto/crypto.service';
+import { ProjectMap, databaseLinks } from './project-map';
 
 @Injectable()
 export class ProjectsService {
@@ -13,6 +22,7 @@ export class ProjectsService {
     @Inject(DRIZZLE) private readonly db: Database,
     private readonly agent: AgentClient,
     private readonly members: MembersService,
+    private readonly crypto: CryptoService,
   ) {}
 
   async list(actor: Actor) {
@@ -68,6 +78,42 @@ export class ProjectsService {
     const [withServices] = await this.attachServices(rows);
     const myRole = actor ? await this.members.roleFor(actor, id) : null;
     return { ...withServices, myRole };
+  }
+
+  /** Public domains and service → database links, for the project map. */
+  async map(id: string): Promise<ProjectMap> {
+    const svc = await this.db
+      .select({ id: services.id })
+      .from(services)
+      .where(and(eq(services.projectId, id), isNull(services.previewOf)));
+    if (svc.length === 0) return { domains: [], links: [] };
+    const ids = svc.map((s) => s.id);
+    const [domainRows, hostRows, dbRows] = await Promise.all([
+      this.db
+        .select({
+          serviceId: domains.serviceId,
+          host: domains.host,
+          https: domains.https,
+        })
+        .from(domains)
+        .where(inArray(domains.serviceId, ids)),
+      this.db
+        .select({ serviceId: envVars.serviceId, valueEnc: envVars.valueEnc })
+        .from(envVars)
+        .where(and(inArray(envVars.serviceId, ids), eq(envVars.key, 'DB_HOST'))),
+      this.db
+        .select({
+          id: managedDatabases.id,
+          containerName: managedDatabases.containerName,
+        })
+        .from(managedDatabases)
+        .where(eq(managedDatabases.projectId, id)),
+    ]);
+    const hosts = hostRows.map((r) => ({
+      serviceId: r.serviceId,
+      host: this.crypto.decrypt(r.valueEnc),
+    }));
+    return { domains: domainRows, links: databaseLinks(hosts, dbRows) };
   }
 
   async remove(id: string) {
