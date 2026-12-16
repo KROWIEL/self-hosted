@@ -48,7 +48,11 @@ tiers, no license keys and no limits on servers, users or apps.
   Slack or Telegram, API tokens, outbound email, and white-label branding.
 - **Security**: TOTP two-factor authentication, a strict password policy,
   secrets encrypted at rest (AES-256-GCM), TLS-pinned agents, rate limiting.
-- **English and Russian UI** out of the box.
+- **Project map**: services, their public domains and the databases they use
+  on one diagram. Drag blocks around; click one for its status, resources,
+  recent deploys and live logs.
+- **English and Russian UI**, light and dark themes (following the system by
+  default) and `Ctrl K` search across pages, projects and services.
 
 ## Screenshots
 
@@ -56,9 +60,9 @@ tiers, no license keys and no limits on servers, users or apps.
   <img src="docs/screenshots/dashboard.png" alt="Projects dashboard" width="900" />
 </p>
 
-| Project overview | Service and logs |
+| Project map | Service and logs |
 |---|---|
-| ![Project with a service and a database](docs/screenshots/project.png) | ![Service detail with live metrics](docs/screenshots/service-logs.png) |
+| ![Project map: domains, services and the database they use](docs/screenshots/project.png) | ![Service detail with live metrics and a deploy log](docs/screenshots/service-logs.png) |
 
 | Nodes | App catalog |
 |---|---|

@@ -4,6 +4,30 @@ All notable changes are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Project map: services, their public domains and the databases they use
+  (linked by `DB_HOST`) on one diagram. Blocks can be dragged and keep their
+  places per browser; a side panel shows status, resources, recent deploys and
+  live logs, with Deploy, Start, Stop and Restart.
+- Light theme next to the dark one, following the system by default, with a
+  switch in the sidebar.
+- `Ctrl K` / `⌘ K` search across pages, projects and services.
+- `GET /projects/:id/map` API endpoint behind the map.
+
+### Changed
+
+- Flatter redesign: grouped sidebar navigation, a calmer palette and cards.
+- The project page is split into tabs: Map, Services & databases, Members and
+  Audit.
+- On the service page Deploy is the main button; Start, Stop, Restart, Scan &
+  setup and Delete moved into a «…» menu.
+- How-it-works guides open by default only on empty pages; elsewhere they are
+  one click away.
+- An empty white-label accent now means the theme's own colour.
+
 ## [1.0.0] - 2026-11-06
 
 First public release. Self-Hosted is now fully open source under the MIT

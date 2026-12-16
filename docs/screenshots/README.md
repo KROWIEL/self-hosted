@@ -7,7 +7,7 @@ Use these exact file names so the links resolve.
 |---|---|
 | `dashboard.png` | Projects dashboard with capacity + at least one running service |
 | `service-logs.png` | Service detail with deployment / build log open |
-| `project.png` | Project page: services + managed database |
+| `project.png` | Project map: domains, services and a managed database, one service selected |
 | `members.png` | Project members & RBAC roles |
 | `nodes.png` | Nodes list with agent / services / databases |
 | `templates.png` | Template management grouped by category |
