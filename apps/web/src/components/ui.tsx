@@ -38,11 +38,11 @@ const TONE_CLASSES: Record<Tone, string> = {
 };
 
 const DOT_CLASSES: Record<Tone, string> = {
-  green: 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]',
-  amber: 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]',
-  sky: 'bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.8)]',
+  green: 'bg-emerald-400',
+  amber: 'bg-amber-400',
+  sky: 'bg-sky-400',
   neutral: 'bg-neutral-500',
-  red: 'bg-red-400 shadow-[0_0_8px_rgba(248,113,113,0.8)]',
+  red: 'bg-red-400',
 };
 
 const BAR_CLASSES: Record<Tone, string> = {
@@ -150,12 +150,12 @@ export function Card({
   return (
     <div
       id={id}
-      className={`glass ${hover ? 'glass-hover' : ''} relative overflow-hidden rounded-2xl p-5 ${className}`}
+      className={`glass ${hover ? 'glass-hover' : ''} relative overflow-hidden rounded-xl p-5 ${className}`}
     >
       {accentTone && (
         <span
           aria-hidden
-          className={`absolute inset-y-0 left-0 w-1 ${BAR_CLASSES[accentTone]}`}
+          className={`absolute inset-y-0 left-0 w-[3px] ${BAR_CLASSES[accentTone]}`}
         />
       )}
       {children}
@@ -184,7 +184,7 @@ export function PanelCard({
         <div className="mb-4 flex items-start justify-between gap-3">
           <div className="min-w-0">
             {title && (
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">
+              <h2 className="text-sm font-semibold text-white">
                 {title}
               </h2>
             )}
@@ -214,12 +214,12 @@ export function KpiCard({
   tone?: Tone;
 }) {
   return (
-    <div className={`rounded-xl border p-3 ${TONE_CLASSES[tone]}`}>
-      <p className="text-xs opacity-80">{label}</p>
+    <div className="rounded-xl border border-white/10 bg-white/[0.025] p-3">
+      <p className={`text-xs ${TEXT_TONE[tone]}`}>{label}</p>
       <p className="mt-1 truncate font-mono text-lg font-semibold text-white">
         {value}
       </p>
-      {sub && <p className="mt-0.5 truncate text-xs opacity-75">{sub}</p>}
+      {sub && <p className="mt-0.5 truncate text-xs text-neutral-500">{sub}</p>}
     </div>
   );
 }
@@ -383,11 +383,11 @@ export function Modal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-black/60 p-3 backdrop-blur-sm sm:p-6"
+      className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-black/40 p-3 sm:p-6"
       onClick={onClose}
     >
       <div
-        className={`flex max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-ink-950 shadow-2xl sm:max-h-[calc(100dvh-3rem)] ${className}`}
+        className={`flex max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-card shadow-2xl sm:max-h-[calc(100dvh-3rem)] ${className}`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex shrink-0 items-start justify-between gap-4 border-b border-white/10 px-5 py-4 sm:px-6">
@@ -638,7 +638,7 @@ export function PageHeader({
   return (
     <header className="mb-8 flex items-end justify-between gap-4">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-white">{title}</h1>
+        <h1 className="text-[22px] font-semibold tracking-tight text-white">{title}</h1>
         {subtitle && (
           <p className="mt-1 text-sm text-neutral-400">{subtitle}</p>
         )}
@@ -677,44 +677,45 @@ export interface GuideStep {
 }
 
 /**
- * A collapsible explainer card: what a screen is for and how to use it.
- * Collapse state is remembered per screen via localStorage (key `guide:<id>`).
+ * An explainer of what a screen is for and how to use it. Shown in full while
+ * the screen is still empty; once there is content it shrinks to a small
+ * "How it works" button that opens the same text.
  */
 export function GuideCard({
-  storageKey,
+  empty = false,
   title,
   body,
   steps,
   note,
 }: {
-  storageKey: string;
+  /** The screen has nothing in it yet, so the guide is the main content. */
+  empty?: boolean;
   title: string;
   body: string;
   steps?: GuideStep[];
   note?: { title: string; body: string };
 }) {
   const { t } = useI18n();
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(empty);
 
-  useEffect(() => {
-    try {
-      if (localStorage.getItem(`guide:${storageKey}`) === '0') setOpen(false);
-    } catch {
-      /* localStorage may be unavailable */
-    }
-  }, [storageKey]);
+  useEffect(() => setOpen(empty), [empty]);
 
-  function toggle() {
-    setOpen((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem(`guide:${storageKey}`, next ? '1' : '0');
-      } catch {
-        /* ignore */
-      }
-      return next;
-    });
+  if (!open) {
+    return (
+      <button
+        onClick={() => setOpen(true)}
+        className="mb-4 inline-flex items-center gap-1.5 text-xs text-neutral-500 transition-colors hover:text-white"
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 16v-4M12 8h.01" strokeLinecap="round" />
+        </svg>
+        {t('common.guideShow')}
+      </button>
+    );
   }
+
+  const toggle = () => setOpen(false);
 
   const cols =
     steps && steps.length >= 3

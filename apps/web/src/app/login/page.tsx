@@ -82,7 +82,7 @@ export default function LoginPage() {
                   'linear-gradient(to bottom right, var(--accent), var(--accent-2))',
               }}
             >
-              <span className="h-4 w-4 rounded-md bg-white/90" />
+              <span className="h-4 w-4 rounded-md bg-snow/90" />
             </span>
           )}
           <h1 className="text-2xl font-bold tracking-tight text-white">

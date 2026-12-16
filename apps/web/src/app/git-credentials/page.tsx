@@ -74,7 +74,7 @@ export default function GitCredentialsPage() {
       />
 
       <GuideCard
-        storageKey="git"
+        empty={!loading && creds.length === 0}
         title={t('git.aboutTitle')}
         body={t('git.aboutBody')}
         steps={[

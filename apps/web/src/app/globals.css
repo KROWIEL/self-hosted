@@ -3,15 +3,130 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
+  /* Palette as RGB triplets (see tailwind.config.ts). The theme is chosen
+     before first paint by the inline script in app/layout.tsx. */
+  :root,
+  [data-theme='dark'] {
     color-scheme: dark;
+    --white: 255 255 255;
+    --neutral-50: 250 250 249;
+    --neutral-100: 245 245 244;
+    --neutral-200: 231 229 226;
+    --neutral-300: 214 211 205;
+    --neutral-400: 163 159 151;
+    --neutral-500: 124 120 112;
+    --neutral-600: 94 90 84;
+    --neutral-700: 68 65 61;
+    --neutral-800: 41 38 36;
+    --neutral-900: 28 26 24;
+    --neutral-950: 12 11 10;
+    --ink-950: 14 15 17;
+    --ink-900: 18 20 22;
+    --ink-850: 22 24 27;
+    --ink-800: 28 31 35;
+    --ink-700: 37 40 45;
+    --emerald-100: 209 250 229;
+    --emerald-200: 167 243 208;
+    --emerald-300: 110 231 183;
+    --emerald-400: 52 211 153;
+    --amber-100: 254 243 199;
+    --amber-200: 253 230 138;
+    --amber-300: 252 211 77;
+    --amber-400: 251 191 36;
+    --red-100: 254 226 226;
+    --red-200: 254 202 202;
+    --red-300: 252 165 165;
+    --red-400: 248 113 113;
+    --rose-200: 254 205 211;
+    --rose-300: 253 164 175;
+    --rose-400: 251 113 133;
+    --sky-300: 125 211 252;
+    --sky-400: 56 189 248;
+    /* The old indigo/violet brand classes now follow the green accent. */
+    --indigo-200: 167 243 208;
+    --indigo-300: 110 231 183;
+    --indigo-400: 52 211 153;
+    --indigo-500: 16 185 129;
+    --indigo-600: 5 150 105;
+    --violet-100: 204 251 241;
+    --violet-300: 94 234 212;
+    --violet-400: 45 212 191;
+    --violet-500: 20 184 166;
+
+    --page: 14 15 17;
+    --panel: 18 20 22;
+    --card: 22 24 27;
+    --shadow-card: none;
+    --primary: #e7e5e2;
+    --primary-fg: #16181b;
+
     /* Accent theme — overridden at runtime by white-label branding
-       (see components/branding.tsx). Defaults match the indigo/violet brand. */
-    --accent: #6366f1;
-    --accent-2: #8b5cf6;
-    --accent-strong: #4f46e5;
-    --accent-glow: rgba(99, 102, 241, 0.45);
-    --accent-ring: rgba(99, 102, 241, 0.25);
+       (see components/branding.tsx). */
+    --accent: #34c38f;
+    --accent-2: #34c38f;
+    --accent-strong: #20a676;
+    --accent-glow: rgba(52, 195, 143, 0.35);
+    --accent-ring: rgba(52, 195, 143, 0.25);
+  }
+
+  [data-theme='light'] {
+    color-scheme: light;
+    --white: 28 27 25;
+    --neutral-50: 12 11 10;
+    --neutral-100: 22 21 19;
+    --neutral-200: 28 27 25;
+    --neutral-300: 58 55 50;
+    --neutral-400: 102 98 90;
+    --neutral-500: 125 120 111;
+    --neutral-600: 150 145 135;
+    --neutral-700: 190 185 176;
+    --neutral-800: 222 218 210;
+    --neutral-900: 238 236 231;
+    --neutral-950: 247 246 243;
+    --ink-950: 255 255 255;
+    --ink-900: 255 255 255;
+    --ink-850: 255 255 255;
+    --ink-800: 246 245 242;
+    --ink-700: 236 234 229;
+    --emerald-100: 6 78 59;
+    --emerald-200: 6 95 70;
+    --emerald-300: 4 120 87;
+    --emerald-400: 5 150 105;
+    --amber-100: 120 53 15;
+    --amber-200: 146 64 14;
+    --amber-300: 180 83 9;
+    --amber-400: 217 119 6;
+    --red-100: 127 29 29;
+    --red-200: 153 27 27;
+    --red-300: 185 28 28;
+    --red-400: 220 38 38;
+    --rose-200: 159 18 57;
+    --rose-300: 190 18 60;
+    --rose-400: 225 29 72;
+    --sky-300: 3 105 161;
+    --sky-400: 2 132 199;
+    --indigo-200: 6 95 70;
+    --indigo-300: 4 120 87;
+    --indigo-400: 5 150 105;
+    --indigo-500: 16 185 129;
+    --indigo-600: 5 150 105;
+    --violet-100: 19 78 74;
+    --violet-300: 15 118 110;
+    --violet-400: 13 148 136;
+    --violet-500: 20 184 166;
+
+    --page: 246 245 242;
+    --panel: 251 250 248;
+    --card: 255 255 255;
+    --shadow-card: 0 1px 2px rgba(28, 27, 25, 0.05);
+    --primary: #1c1b19;
+    --primary-fg: #ffffff;
+
+    --accent: #0f9f6e;
+    --accent-2: #0f9f6e;
+    --accent-strong: #0b8159;
+    --accent-glow: rgba(15, 159, 110, 0.25);
+    --accent-ring: rgba(15, 159, 110, 0.22);
   }
 
   html {
@@ -20,78 +135,72 @@
   }
 
   body {
-    @apply min-h-screen bg-ink-950 text-neutral-200 antialiased;
-    background-image:
-      radial-gradient(1200px 600px at 10% -10%, rgba(99, 102, 241, 0.12), transparent 60%),
-      radial-gradient(1000px 500px at 100% 0%, rgba(34, 211, 238, 0.1), transparent 55%),
-      radial-gradient(900px 600px at 50% 120%, rgba(168, 85, 247, 0.12), transparent 60%);
-    background-attachment: fixed;
+    @apply min-h-screen text-neutral-200 antialiased;
+    background: rgb(var(--page));
+    accent-color: var(--accent);
   }
 
   ::selection {
-    background: rgba(99, 102, 241, 0.35);
+    background: var(--accent-ring);
   }
 
   /* Custom scrollbar */
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+    scrollbar-color: rgb(var(--white) / 0.15) transparent;
   }
   *::-webkit-scrollbar {
     width: 10px;
     height: 10px;
   }
   *::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgb(var(--white) / 0.12);
     border-radius: 9999px;
     border: 2px solid transparent;
     background-clip: content-box;
   }
   *::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.2);
+    background: rgb(var(--white) / 0.22);
     background-clip: content-box;
   }
 }
 
 @layer components {
-  /* Frosted glass surface */
+  /* Card surface (the class name predates the flat design) */
   .glass {
-    @apply border border-white/10 bg-white/[0.04] backdrop-blur-xl;
-    box-shadow:
-      0 1px 0 0 rgba(255, 255, 255, 0.06) inset,
-      0 10px 40px -12px rgba(0, 0, 0, 0.6);
+    @apply border border-white/[0.09];
+    background: rgb(var(--card));
+    box-shadow: var(--shadow-card);
   }
 
   .glass-hover {
-    @apply transition-all duration-300 hover:border-white/20 hover:bg-white/[0.06];
+    @apply transition-colors duration-200 hover:border-white/20;
   }
 
-  /* Gradient text */
   .text-gradient {
-    @apply bg-gradient-to-r from-indigo-300 via-violet-300 to-cyan-300 bg-clip-text text-transparent;
+    color: var(--accent);
   }
 
-  /* Primary gradient button — accent-driven (white-label aware) */
+  /* Primary button — the contrast colour by default, the accent under
+     white-label branding (see components/branding.tsx). */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium text-white transition-all duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
-    background-image: linear-gradient(to right, var(--accent), var(--accent-2));
-    box-shadow:
-      0 0 0 1px var(--accent-ring),
-      0 8px 40px -8px var(--accent-glow);
+    @apply inline-flex items-center justify-center gap-2 rounded-[9px] px-4 py-2 text-sm font-medium transition-all duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+    background: var(--primary);
+    color: var(--primary-fg);
+    box-shadow: var(--shadow-card);
   }
   .btn-primary:not(:disabled):hover {
-    filter: brightness(1.08);
-    box-shadow:
-      0 0 0 1px var(--accent-ring),
-      0 12px 44px -8px var(--accent-glow);
+    filter: brightness(1.12);
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2 text-sm font-medium text-neutral-200 transition-all duration-200 hover:border-white/20 hover:bg-white/[0.07] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-[9px] border border-white/[0.12] px-4 py-2 text-sm font-medium text-neutral-200 transition-all duration-200 hover:border-white/25 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+    background: rgb(var(--card));
+    box-shadow: var(--shadow-card);
   }
 
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm font-medium text-red-300 transition-all duration-200 hover:bg-red-500/20 active:scale-[0.98] disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-[9px] border border-red-400/30 bg-red-400/10 px-4 py-2 text-sm font-medium text-red-300 transition-all duration-200 hover:bg-red-400/20 active:scale-[0.98] disabled:opacity-50;
   }
 
   .btn-sm {
@@ -99,7 +208,7 @@
   }
 
   .btn-danger-ghost {
-    @apply inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-red-500/20 bg-red-500/[0.04] px-3 py-1.5 text-xs font-medium text-red-300 transition-all duration-200 hover:border-red-400/35 hover:bg-red-500/10 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-red-400/25 bg-red-400/[0.05] px-3 py-1.5 text-xs font-medium text-red-300 transition-all duration-200 hover:border-red-400/40 hover:bg-red-400/10 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .card-actions {
@@ -107,15 +216,51 @@
   }
 
   .field {
-    @apply w-full rounded-xl border border-white/10 bg-ink-900/60 px-3.5 py-2.5 text-sm text-neutral-100 placeholder-neutral-500 outline-none transition-all duration-200 focus:bg-ink-900;
+    @apply w-full rounded-[9px] border border-white/[0.12] px-3.5 py-2.5 text-sm text-neutral-100 placeholder-neutral-500 outline-none transition-all duration-200;
+    background: rgb(var(--card));
   }
   .field:focus {
     border-color: var(--accent);
-    box-shadow: 0 0 0 2px var(--accent-ring);
+    box-shadow: 0 0 0 3px var(--accent-ring);
   }
 
   .field-mono {
     @apply field font-mono;
+  }
+
+  /* Project map */
+  .map-canvas {
+    background-image: radial-gradient(rgb(var(--white) / 0.13) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  .map-wire {
+    fill: none;
+    stroke: rgb(var(--white) / 0.22);
+    stroke-width: 1.5;
+  }
+  .map-wire-on {
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+  .map-flow {
+    stroke-dasharray: 5 6;
+    animation: map-flow 1.4s linear infinite;
+  }
+  .map-node:focus-visible,
+  .map-node-on {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-ring), var(--shadow-card);
+  }
+}
+
+@keyframes map-flow {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-flow {
+    animation: none;
   }
 }
 

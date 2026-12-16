@@ -137,7 +137,7 @@ function NodesContent() {
       />
 
       <GuideCard
-        storageKey="nodes"
+        empty={!loading && nodes.length === 0}
         title={t('nodes.aboutTitle')}
         body={t('nodes.aboutBody')}
         steps={[

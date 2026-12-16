@@ -1501,6 +1501,15 @@ export interface ProjectResourceSummary {
 export const getProjectResourceSummary = (id: string) =>
   api<ProjectResourceSummary>(`/projects/${id}/resource-summary`);
 
+export interface ProjectMap {
+  domains: { serviceId: string; host: string; https: boolean }[];
+  /** A service uses a database when its DB_HOST points at it. */
+  links: { serviceId: string; databaseId: string }[];
+}
+
+export const getProjectMap = (id: string) =>
+  api<ProjectMap>(`/projects/${id}/map`);
+
 export const updateService = (id: string, body: UpdateServiceBody) =>
   api<Service>(`/services/${id}`, {
     method: 'PATCH',

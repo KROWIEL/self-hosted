@@ -271,7 +271,6 @@ function OffsiteContent() {
       <PageHeader title={t('offsite.title')} subtitle={t('offsite.subtitle')} />
 
       <GuideCard
-        storageKey="offsite"
         title={t('offsite.aboutTitle')}
         body={t('offsite.aboutBody')}
       />

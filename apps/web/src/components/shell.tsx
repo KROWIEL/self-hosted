@@ -10,6 +10,8 @@ import {
 } from '@/lib/api';
 import { TKey, useI18n } from '@/i18n';
 import { LangSwitcher } from '@/components/lang-switcher';
+import { ThemeSwitcher } from '@/components/theme-switcher';
+import { CommandPalette } from '@/components/command-palette';
 import { useBranding, safeLogoUrl } from '@/components/branding';
 import { Svg, type IconProps } from '@/components/icons';
 
@@ -153,6 +155,12 @@ const Icon = {
       <path d="M19 8v6M22 11h-6" />
     </Svg>
   ),
+  search: (p: IconProps) => (
+    <Svg {...p}>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </Svg>
+  ),
 };
 
 type NavItem = {
@@ -161,73 +169,51 @@ type NavItem = {
   icon: (p: IconProps) => ReactNode;
 };
 
-const NAV: NavItem[] = [
-  { href: '/dashboard', label: 'nav.projects', icon: Icon.projects },
-  { href: '/nodes', label: 'nav.nodes', icon: Icon.nodes },
+type NavGroup = { title?: TKey; items: NavItem[] };
+
+const NAV: NavGroup[] = [
   {
-    href: '/tunnels',
-    label: 'nav.tunnels',
-    icon: Icon.tunnels,
-  },
-  { href: '/templates', label: 'nav.templates', icon: Icon.templates },
-  { href: '/catalog', label: 'nav.catalog', icon: Icon.catalog },
-  { href: '/git-credentials', label: 'nav.git', icon: Icon.git },
-  {
-    href: '/audit',
-    label: 'nav.audit',
-    icon: Icon.audit,
+    items: [
+      { href: '/dashboard', label: 'nav.projects', icon: Icon.projects },
+      { href: '/templates', label: 'nav.templates', icon: Icon.templates },
+      { href: '/catalog', label: 'nav.catalog', icon: Icon.catalog },
+      { href: '/previews', label: 'nav.previews', icon: Icon.preview },
+    ],
   },
   {
-    href: '/alerts',
-    label: 'nav.alerts',
-    icon: Icon.alerts,
-  },
-    {
-      href: '/offsite',
-      label: 'nav.offsite',
-      icon: Icon.offsite,
-    },
-    {
-      href: '/certificates',
-      label: 'nav.certificates',
-      icon: Icon.cert,
-    },
-    {
-      href: '/api-tokens',
-      label: 'nav.apiTokens',
-      icon: Icon.key,
-    },
-  {
-    href: '/metrics',
-    label: 'nav.metrics',
-    icon: Icon.metrics,
+    title: 'nav.group.infrastructure',
+    items: [
+      { href: '/nodes', label: 'nav.nodes', icon: Icon.nodes },
+      { href: '/tunnels', label: 'nav.tunnels', icon: Icon.tunnels },
+      { href: '/certificates', label: 'nav.certificates', icon: Icon.cert },
+      { href: '/offsite', label: 'nav.offsite', icon: Icon.offsite },
+      { href: '/metrics', label: 'nav.metrics', icon: Icon.metrics },
+    ],
   },
   {
-    href: '/white-label',
-    label: 'nav.whiteLabel',
-    icon: Icon.brush,
+    title: 'nav.group.access',
+    items: [
+      { href: '/git-credentials', label: 'nav.git', icon: Icon.git },
+      { href: '/git-apps', label: 'nav.gitApps', icon: Icon.gitApps },
+      { href: '/api-tokens', label: 'nav.apiTokens', icon: Icon.key },
+      { href: '/sso', label: 'nav.sso', icon: Icon.sso },
+      { href: '/invites', label: 'nav.invites', icon: Icon.invite },
+    ],
   },
   {
-    href: '/sso',
-    label: 'nav.sso',
-    icon: Icon.sso,
+    title: 'nav.group.workspace',
+    items: [
+      { href: '/alerts', label: 'nav.alerts', icon: Icon.alerts },
+      { href: '/email', label: 'nav.email', icon: Icon.mail },
+      { href: '/audit', label: 'nav.audit', icon: Icon.audit },
+      { href: '/white-label', label: 'nav.whiteLabel', icon: Icon.brush },
+    ],
   },
-  {
-    href: '/previews',
-    label: 'nav.previews',
-    icon: Icon.preview,
-  },
-  {
-    href: '/git-apps',
-    label: 'nav.gitApps',
-    icon: Icon.gitApps,
-  },
-  {
-    href: '/email',
-    label: 'nav.email',
-    icon: Icon.mail,
-  },
-  { href: '/invites', label: 'nav.invites', icon: Icon.invite },
+];
+
+const ALL_PAGES: NavItem[] = [
+  ...NAV.flatMap((g) => g.items),
+  { href: '/settings', label: 'nav.settings', icon: Icon.settings },
 ];
 
 const COLLAPSE_KEY = 'sidebarCollapsed';
@@ -246,13 +232,10 @@ function Brand() {
         />
       ) : (
         <span
-          className="flex h-8 w-8 items-center justify-center rounded-xl shadow-glow"
-          style={{
-            backgroundImage:
-              'linear-gradient(to bottom right, var(--accent), var(--accent-2))',
-          }}
+          className="flex h-8 w-8 items-center justify-center rounded-[9px]"
+          style={{ background: 'var(--accent)' }}
         >
-          <span className="h-3 w-3 rounded-[5px] bg-white/90" />
+          <span className="h-3 w-3 rounded-[4px] bg-snow" />
         </span>
       )}
       <span className="text-[15px] font-semibold tracking-tight text-white">
@@ -268,7 +251,14 @@ function Brand() {
  * to /login when unauthenticated, and to /settings when the account must change
  * a weak password.
  */
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({
+  children,
+  wide = false,
+}: {
+  children: ReactNode;
+  /** Use the full panel width (the project map) instead of the reading width. */
+  wide?: boolean;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const [ready, setReady] = useState(false);
@@ -288,18 +278,17 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   if (!ready) return null;
 
-  return (
-    <AppChrome>{children}</AppChrome>
-  );
+  return <AppChrome wide={wide}>{children}</AppChrome>;
 }
 
-function AppChrome({ children }: { children: ReactNode }) {
+function AppChrome({ children, wide }: { children: ReactNode; wide: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
   const { t } = useI18n();
   const brand = useBranding();
   const [open, setOpen] = useState(false); // mobile drawer
   const [collapsed, setCollapsed] = useState(false); // desktop hide
+  const [paletteOpen, setPaletteOpen] = useState(false);
 
   // Hydrate the desktop collapse preference after mount.
   useEffect(() => {
@@ -321,17 +310,31 @@ function AppChrome({ children }: { children: ReactNode }) {
     }
   }
 
+  // Ctrl/Cmd+K opens the command palette from anywhere in the panel.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen(true);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   const linkClass = (active: boolean) =>
-    `flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
+    `flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors ${
       active
-        ? 'bg-white/10 text-white'
-        : 'text-neutral-400 hover:bg-white/5 hover:text-white'
+        ? 'bg-card font-semibold text-white shadow-soft ring-1 ring-white/[0.09]'
+        : 'text-neutral-400 hover:bg-white/[0.05] hover:text-white'
     }`;
+
+  const isActive = (href: string) => pathname?.startsWith(href) ?? false;
 
   return (
     <div className="min-h-screen">
       {/* Mobile top bar */}
-      <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-white/10 bg-ink-950/60 px-4 py-3 backdrop-blur-xl md:hidden">
+      <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-white/10 bg-page/90 px-4 py-3 backdrop-blur md:hidden">
         <button
           onClick={() => setOpen(true)}
           aria-label={t('nav.openMenu')}
@@ -347,7 +350,7 @@ function AppChrome({ children }: { children: ReactNode }) {
         <button
           onClick={() => setCollapsedPersist(false)}
           aria-label={t('nav.expand')}
-          className="fixed left-3 top-3 z-30 hidden rounded-lg border border-white/10 bg-ink-950/70 p-2 text-neutral-300 backdrop-blur-xl transition-colors hover:text-white md:inline-flex"
+          className="fixed left-3 top-3 z-30 hidden rounded-lg border border-white/10 bg-card p-2 text-neutral-300 shadow-soft transition-colors hover:text-white md:inline-flex"
         >
           <Icon.menu />
         </button>
@@ -356,7 +359,7 @@ function AppChrome({ children }: { children: ReactNode }) {
       {/* Drawer overlay (mobile only) */}
       {open && (
         <div
-          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm md:hidden"
+          className="fixed inset-0 z-40 bg-black/50 md:hidden"
           onClick={() => setOpen(false)}
           aria-hidden
         />
@@ -364,16 +367,16 @@ function AppChrome({ children }: { children: ReactNode }) {
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-white/10 bg-ink-950/85 backdrop-blur-xl transition-transform duration-300 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-60 flex-col bg-page transition-transform duration-300 ${
           open ? 'translate-x-0' : '-translate-x-full'
         } ${collapsed ? 'md:-translate-x-full' : 'md:translate-x-0'}`}
       >
-        <div className="flex items-center justify-between px-5 py-4">
+        <div className="flex items-center justify-between px-4 pb-3 pt-4">
           <Brand />
           <button
             onClick={() => setCollapsedPersist(true)}
             aria-label={t('nav.collapse')}
-            className="hidden rounded-lg p-1.5 text-neutral-400 transition-colors hover:bg-white/5 hover:text-white md:inline-flex"
+            className="hidden rounded-lg p-1.5 text-neutral-500 transition-colors hover:bg-white/5 hover:text-white md:inline-flex"
           >
             <Icon.chevronLeft />
           </button>
@@ -386,33 +389,45 @@ function AppChrome({ children }: { children: ReactNode }) {
           </button>
         </div>
 
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
-          {NAV.map((item) => {
-            const active = pathname?.startsWith(item.href) ?? false;
-            const ItemIcon = item.icon;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={linkClass(active)}
-              >
-                <ItemIcon className="shrink-0" />
-                <span className="flex-1">{t(item.label)}</span>
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* Language switch sits just above the divider */}
-        <div className="px-3 pb-3 pt-2">
-          <LangSwitcher />
+        <div className="px-3 pb-1">
+          <button
+            onClick={() => setPaletteOpen(true)}
+            className="flex w-full items-center gap-2 rounded-[9px] border border-white/[0.09] bg-card px-2.5 py-1.5 text-sm text-neutral-500 shadow-soft transition-colors hover:text-white"
+          >
+            <Icon.search className="shrink-0" />
+            <span className="flex-1 text-left">{t('nav.search')}</span>
+            <kbd className="rounded border border-white/15 px-1.5 font-mono text-[11px]">
+              Ctrl K
+            </kbd>
+          </button>
         </div>
 
-        <div className="space-y-1 border-t border-white/10 px-3 py-3">
-          <Link
-            href="/settings"
-            className={linkClass(pathname?.startsWith('/settings') ?? false)}
-          >
+        <nav className="flex-1 overflow-y-auto px-3 py-2">
+          {NAV.map((group, gi) => (
+            <div key={gi} className={gi > 0 ? 'mt-3' : ''}>
+              {group.title && (
+                <p className="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+                  {t(group.title)}
+                </p>
+              )}
+              <div className="space-y-0.5">
+                {group.items.map((item) => {
+                  const ItemIcon = item.icon;
+                  const active = isActive(item.href);
+                  return (
+                    <Link key={item.href} href={item.href} className={linkClass(active)}>
+                      <ItemIcon className={`shrink-0 ${active ? 'text-[color:var(--accent)]' : ''}`} />
+                      <span className="flex-1">{t(item.label)}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </nav>
+
+        <div className="space-y-0.5 border-t border-white/[0.09] px-3 py-3">
+          <Link href="/settings" className={linkClass(isActive('/settings'))}>
             <Icon.settings className="shrink-0" />
             <span>{t('nav.settings')}</span>
           </Link>
@@ -426,6 +441,10 @@ function AppChrome({ children }: { children: ReactNode }) {
             <Icon.logout className="shrink-0" />
             <span>{t('common.signOut')}</span>
           </button>
+          <div className="flex items-center justify-between px-1 pt-2">
+            <ThemeSwitcher />
+            <LangSwitcher />
+          </div>
           {brand.showPoweredBy && (
             <p className="px-3 pt-1 text-center text-[11px] text-neutral-600">
               {t('brand.poweredBy')}
@@ -434,12 +453,20 @@ function AppChrome({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      {/* Main content */}
-      <div className={collapsed ? 'md:pl-0' : 'md:pl-64'}>
-        <main className="mx-auto max-w-6xl animate-fade-up p-6 py-8">
-          {children}
-        </main>
+      {/* Main content sits on its own panel next to the sidebar */}
+      <div className={collapsed ? 'md:pl-0' : 'md:pl-60'}>
+        <div className="min-h-screen md:p-2.5 md:pl-0">
+          <div className="min-h-[calc(100vh-1.25rem)] bg-panel md:rounded-[14px] md:border md:border-white/[0.09]">
+            <main className={`mx-auto animate-fade-up p-6 py-8 ${wide ? '' : 'max-w-6xl'}`}>
+              {children}
+            </main>
+          </div>
+        </div>
       </div>
+
+      {paletteOpen && (
+        <CommandPalette pages={ALL_PAGES} onClose={() => setPaletteOpen(false)} />
+      )}
     </div>
   );
 }

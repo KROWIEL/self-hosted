@@ -92,7 +92,7 @@ function TunnelsContent() {
       />
 
       <GuideCard
-        storageKey="tunnels"
+        empty={!loading && tunnels.length === 0}
         title={t('tunnel.aboutTitle')}
         body={t('tunnel.aboutBody')}
         steps={[

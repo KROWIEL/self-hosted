@@ -104,7 +104,7 @@ export default function DashboardPage() {
       />
 
       <GuideCard
-        storageKey="projects"
+        empty={!loading && projects.length === 0}
         title={t('projects.aboutTitle')}
         body={t('projects.aboutBody')}
         steps={[

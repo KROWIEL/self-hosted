@@ -293,7 +293,6 @@ function AlertsContent() {
       <PageHeader title={t('alerts.title')} subtitle={t('alerts.subtitle')} />
 
       <GuideCard
-        storageKey="alerts"
         title={t('alerts.aboutTitle')}
         body={t('alerts.aboutBody')}
       />

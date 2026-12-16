@@ -167,7 +167,6 @@ function GitAppsContent() {
       <PageHeader title={t('gitApps.title')} subtitle={t('gitApps.subtitle')} />
 
       <GuideCard
-        storageKey="git-apps"
         title={t('gitApps.aboutTitle')}
         body={t('gitApps.aboutBody')}
         steps={[

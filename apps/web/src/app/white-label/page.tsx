@@ -28,6 +28,9 @@ export default function WhiteLabelPage() {
   );
 }
 
+/** Shown in the colour picker while no override is set (the theme accent). */
+const THEME_ACCENT = '#34c38f';
+
 function WhiteLabelContent() {
   const { t } = useI18n();
   const errorText = useErrorText();
@@ -36,7 +39,7 @@ function WhiteLabelContent() {
   const [form, setForm] = useState<BrandingConfig>({
     appName: '',
     logoUrl: '',
-    accentColor: '#6366f1',
+    accentColor: '',
     hidePoweredBy: false,
   });
   const [error, setError] = useState<string | null>(null);
@@ -58,7 +61,7 @@ function WhiteLabelContent() {
         setForm({
           appName: c.appName,
           logoUrl: c.logoUrl,
-          accentColor: c.accentColor || '#6366f1',
+          accentColor: c.accentColor,
           hidePoweredBy: c.hidePoweredBy,
         }),
       )
@@ -114,7 +117,6 @@ function WhiteLabelContent() {
       />
 
       <GuideCard
-        storageKey="white-label"
         title={t('whiteLabel.aboutTitle')}
         body={t('whiteLabel.aboutBody')}
       />
@@ -140,7 +142,7 @@ function WhiteLabelContent() {
             <div className="flex items-center gap-2">
               <input
                 type="color"
-                value={/^#[0-9a-fA-F]{6}$/.test(form.accentColor) ? form.accentColor : '#6366f1'}
+                value={/^#[0-9a-fA-F]{6}$/.test(form.accentColor) ? form.accentColor : THEME_ACCENT}
                 onChange={(e) =>
                   setForm({ ...form, accentColor: e.target.value })
                 }
@@ -151,7 +153,7 @@ function WhiteLabelContent() {
                 onChange={(e) =>
                   setForm({ ...form, accentColor: e.target.value })
                 }
-                placeholder="#6366f1"
+                placeholder={t('whiteLabel.accentDefault')}
                 className="field w-full"
               />
             </div>
@@ -194,9 +196,9 @@ function WhiteLabelContent() {
             ) : (
               <span
                 className="flex h-8 w-8 items-center justify-center rounded-xl shadow-glow"
-                style={{ backgroundColor: form.accentColor || '#6366f1' }}
+                style={{ backgroundColor: form.accentColor || 'var(--accent)' }}
               >
-                <span className="h-3 w-3 rounded-[5px] bg-white/90" />
+                <span className="h-3 w-3 rounded-[5px] bg-snow/90" />
               </span>
             )}
             <span className="text-[15px] font-semibold tracking-tight text-white">

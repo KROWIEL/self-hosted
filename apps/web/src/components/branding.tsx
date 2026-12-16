@@ -59,7 +59,7 @@ export function useBranding(): BrandingEffective {
 /**
  * Applies the effective branding to the whole document: browser tab title,
  * favicon (swapped to the custom logo) and the accent-colour CSS variables that
- * drive primary buttons, focus rings and glows. Renders nothing; mount once in
+ * drive primary buttons, focus rings and highlights. Renders nothing; mount once in
  * the root layout so it also covers the login screen.
  */
 export function BrandingApplier(): null {
@@ -146,6 +146,8 @@ const ACCENT_VARS = [
   '--accent-strong',
   '--accent-glow',
   '--accent-ring',
+  '--primary',
+  '--primary-fg',
 ] as const;
 
 function applyAccent(hex: string) {
@@ -163,6 +165,9 @@ function applyAccent(hex: string) {
   root.style.setProperty('--accent-strong', adjust(hex, -14));
   root.style.setProperty('--accent-glow', `rgba(${r}, ${g}, ${b}, 0.45)`);
   root.style.setProperty('--accent-ring', `rgba(${r}, ${g}, ${b}, 0.3)`);
+  // A brand colour is what customers expect on their primary buttons.
+  root.style.setProperty('--primary', hex);
+  root.style.setProperty('--primary-fg', '#ffffff');
 }
 
 function hexToRgb(hex: string): { r: number; g: number; b: number } | null {

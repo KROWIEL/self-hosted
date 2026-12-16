@@ -122,7 +122,7 @@ export default function TemplatesPage() {
       />
 
       <GuideCard
-        storageKey="templates"
+        empty={!loading && templates.length === 0}
         title={t('templates.aboutTitle')}
         body={t('templates.aboutBody')}
         note={{ title: t('templates.noteTitle'), body: t('templates.noteBody') }}

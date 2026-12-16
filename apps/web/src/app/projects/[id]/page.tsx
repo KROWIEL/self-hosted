@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import {
@@ -14,6 +14,7 @@ import {
   MemberRole,
   Node,
   Project,
+  ProjectMap,
   ProjectResourceSummary,
   Service,
   Template,
@@ -24,6 +25,7 @@ import {
   databaseCredentials,
   deleteDatabase,
   getProject,
+  getProjectMap,
   getProjectResourceSummary,
   listDatabases,
   listGitCredentials,
@@ -38,6 +40,8 @@ import {
 } from '@/lib/api';
 import { AppShell } from '@/components/shell';
 import { BackupsPanel } from '@/components/backups-panel';
+import { MapInspector } from '@/components/map-inspector';
+import { MapSelection, ProjectMapCanvas } from '@/components/project-map';
 import {
   Card,
   EmptyState,
@@ -57,6 +61,8 @@ import {
 import { useToast } from '@/components/toast';
 import { useErrorText, useI18n, useTypeLabel } from '@/i18n';
 
+type ProjectTab = 'map' | 'services' | 'members' | 'audit';
+
 export default function ProjectPage() {
   const params = useParams<{ id: string }>();
   const id = params.id;
@@ -66,6 +72,8 @@ export default function ProjectPage() {
 
   const [project, setProject] = useState<Project | null>(null);
   const [resources, setResources] = useState<ProjectResourceSummary | null>(null);
+  const [databases, setDatabases] = useState<ManagedDatabase[]>([]);
+  const [map, setMap] = useState<ProjectMap | null>(null);
   const [nodes, setNodes] = useState<Node[]>([]);
   const [templates, setTemplates] = useState<Template[]>([]);
   const [creds, setCreds] = useState<GitCredential[]>([]);
@@ -73,6 +81,8 @@ export default function ProjectPage() {
   const [loading, setLoading] = useState(true);
   const [createServiceOpen, setCreateServiceOpen] = useState(false);
   const [limitsOpen, setLimitsOpen] = useState(false);
+  const [tab, setTab] = useState<ProjectTab>('map');
+  const [selection, setSelection] = useState<MapSelection | null>(null);
 
   function load() {
     setLoading(true);
@@ -92,9 +102,30 @@ export default function ProjectPage() {
       })
       .catch((e) => setError(errorText(e)))
       .finally(() => setLoading(false));
+    refreshMap();
   }
 
+  // Statuses, databases and wiring for the map; cheap enough to poll.
+  const refreshMap = useCallback(() => {
+    Promise.all([getProject(id), listDatabases(id), getProjectMap(id)])
+      .then(([p, d, m]) => {
+        setProject(p);
+        setDatabases(d);
+        setMap(m);
+      })
+      .catch(() => {
+        /* keep the last snapshot; the full load reports errors */
+      });
+  }, [id]);
+
   useEffect(load, [id]);
+
+  useEffect(() => {
+    if (tab !== 'map') return;
+    refreshMap();
+    const timer = setInterval(refreshMap, 5000);
+    return () => clearInterval(timer);
+  }, [tab, refreshMap]);
 
   // Live-refresh the resource summary (real consumption) every 4s.
   useEffect(() => {
@@ -108,8 +139,16 @@ export default function ProjectPage() {
     return () => clearInterval(timer);
   }, [id]);
 
+  const running = project?.services.filter((s) => s.status === 'RUNNING').length ?? 0;
+  const tabs: { id: ProjectTab; label: string }[] = [
+    { id: 'map', label: t('project.tab.map') },
+    { id: 'services', label: t('project.tab.services') },
+    { id: 'members', label: t('project.tab.members') },
+    ...(canManage(project?.myRole) ? [{ id: 'audit' as const, label: t('project.tab.audit') }] : []),
+  ];
+
   return (
-    <AppShell>
+    <AppShell wide>
       <Link
         href="/dashboard"
         className="text-sm text-neutral-400 transition-colors hover:text-white"
@@ -117,26 +156,99 @@ export default function ProjectPage() {
         {t('project.back')}
       </Link>
 
-      {loading && <div className="mt-4"><Spinner /></div>}
+      {loading && !project && <div className="mt-4"><Spinner /></div>}
       {error && <div className="mt-4"><ErrorBox message={error} /></div>}
 
       {project && (
         <>
-          <h1 className="mb-6 mt-3 text-2xl font-bold tracking-tight text-white">
-            {project.name}
-          </h1>
+          <div className="mb-5 mt-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex min-w-0 flex-wrap items-center gap-3">
+              <h1 className="truncate text-[22px] font-semibold tracking-tight text-white">
+                {project.name}
+              </h1>
+              <span className="rounded-full border border-white/10 px-2.5 py-0.5 text-xs text-neutral-400">
+                {t('map.runningOf', { n: running, total: project.services.length })}
+              </span>
+              {resources && (
+                <button
+                  onClick={() => setLimitsOpen(true)}
+                  title={t('resources.configureProject')}
+                  className="rounded-full border border-white/10 px-2.5 py-0.5 font-mono text-xs text-neutral-400 transition-colors hover:border-white/20 hover:text-white"
+                >
+                  {formatCpu(resources.allocatedCpu)} / {formatCpu(resources.cpuLimit)} ·{' '}
+                  {resources.allocatedMemMb} / {resources.memLimit} MB
+                </button>
+              )}
+            </div>
+            <button
+              onClick={() => setCreateServiceOpen(true)}
+              disabled={nodes.length === 0}
+              className="btn-primary btn-sm"
+            >
+              {t('project.createService')}
+            </button>
+          </div>
 
-          <GuideCard
-            storageKey="project"
-            title={t('project.aboutTitle')}
-            body={t('project.aboutBody')}
-            steps={[
-              { title: t('project.step1Title'), body: t('project.step1Body') },
-              { title: t('project.step2Title'), body: t('project.step2Body') },
-              { title: t('project.step3Title'), body: t('project.step3Body') },
-            ]}
-          />
+          <div role="tablist" className="mb-5 flex gap-1 border-b border-white/[0.08]">
+            {tabs.map((x) => (
+              <button
+                key={x.id}
+                role="tab"
+                aria-selected={tab === x.id}
+                onClick={() => setTab(x.id)}
+                className={`-mb-px border-b-2 px-3 pb-2.5 pt-1 text-sm font-medium transition-colors ${
+                  tab === x.id
+                    ? 'border-[color:var(--accent)] text-white'
+                    : 'border-transparent text-neutral-500 hover:text-neutral-200'
+                }`}
+              >
+                {x.label}
+              </button>
+            ))}
+          </div>
 
+          {nodes.length === 0 && (
+            <p className="mb-4 rounded-xl border border-amber-400/30 bg-amber-400/[0.06] p-3 text-sm text-amber-300">
+              {t('project.registerNodeFirst')}
+            </p>
+          )}
+
+          {tab === 'map' && (
+            <>
+              <GuideCard
+                empty={project.services.length === 0}
+                title={t('project.aboutTitle')}
+                body={t('project.aboutBody')}
+                steps={[
+                  { title: t('project.step1Title'), body: t('project.step1Body') },
+                  { title: t('project.step2Title'), body: t('project.step2Body') },
+                  { title: t('project.step3Title'), body: t('project.step3Body') },
+                ]}
+              />
+              <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+                <ProjectMapCanvas
+                  projectId={id}
+                  services={project.services}
+                  databases={databases}
+                  map={map}
+                  selected={selection}
+                  onSelect={setSelection}
+                />
+                <MapInspector
+                  selection={selection}
+                  services={project.services}
+                  databases={databases}
+                  map={map}
+                  onSelect={setSelection}
+                  onChanged={refreshMap}
+                  onManageDatabases={() => setTab('services')}
+                />
+              </div>
+            </>
+          )}
+
+          {tab === 'services' && (
+          <>
           <ProjectResourceStrip
             resources={resources}
             onConfigure={() => setLimitsOpen(true)}
@@ -144,22 +256,8 @@ export default function ProjectPage() {
 
           <PanelCard
             title={t('project.services')}
-            action={
-              <button
-                onClick={() => setCreateServiceOpen(true)}
-                disabled={nodes.length === 0}
-                className="btn-primary btn-sm"
-              >
-                {t('project.createService')}
-              </button>
-            }
             className="mb-8"
           >
-            {nodes.length === 0 && (
-              <p className="mb-4 rounded-xl border border-amber-400/30 bg-amber-400/[0.06] p-3 text-sm text-amber-300">
-                {t('project.registerNodeFirst')}
-              </p>
-            )}
             {project.services.length === 0 ? (
               <EmptyState>
                 {t('project.noServices')}{' '}
@@ -207,10 +305,16 @@ export default function ProjectPage() {
             nodes={nodes}
             services={project.services}
           />
+          </>
+          )}
 
-          <MembersPanel projectId={id} myRole={project.myRole ?? null} />
+          {tab === 'members' && (
+            <MembersPanel projectId={id} myRole={project.myRole ?? null} />
+          )}
 
-          <AuditPanel projectId={id} canView={canManage(project.myRole)} />
+          {tab === 'audit' && (
+            <AuditPanel projectId={id} canView={canManage(project.myRole)} />
+          )}
 
           {createServiceOpen && (
             <CreateServiceModal
@@ -1235,7 +1339,7 @@ function MembersPanel({
                 <select
                   value={m.role}
                   onChange={(e) => onRole(m.userId, e.target.value as MemberRole)}
-                  className="field text-xs"
+                  className="field w-auto py-1.5 text-xs"
                 >
                   {ASSIGNABLE_ROLES.map((r) => (
                     <option key={r} value={r} className="bg-ink-850">

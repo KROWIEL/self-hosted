@@ -31,7 +31,6 @@ import {
   setEnv,
   deleteEnv,
   streamDeploymentLogs,
-  streamServiceLogs,
   updateService,
   execSocketUrl,
   createExecTicket,
@@ -49,6 +48,7 @@ import {
 import '@xterm/xterm/css/xterm.css';
 import { AppShell } from '@/components/shell';
 import { BackupsPanel } from '@/components/backups-panel';
+import { ActionMenu } from '@/components/action-menu';
 import {
   Card,
   EmptyState,
@@ -66,6 +66,7 @@ import {
   useConfirmDialog,
 } from '@/components/ui';
 import { useErrorText, useI18n, useTypeLabel } from '@/i18n';
+import { useServiceLogs } from '@/lib/use-service-logs';
 export default function ServicePage() {
   const params = useParams<{ id: string }>();
   const id = params.id;
@@ -169,7 +170,7 @@ export default function ServicePage() {
           <header className="mb-6 mt-3 flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
               <div className="flex items-center gap-3">
-                <h1 className="text-2xl font-bold tracking-tight text-white">
+                <h1 className="text-[22px] font-semibold tracking-tight text-white">
                   {service.name}
                 </h1>
                 <StatusText status={service.status} className="text-sm" />
@@ -188,18 +189,6 @@ export default function ServicePage() {
                 </p>
               )}
             </div>
-          </header>
-
-          <GuideCard
-            storageKey="service"
-            title={t('service.aboutTitle')}
-            body={t('service.aboutBody')}
-            steps={[
-              { title: t('service.step1Title'), body: t('service.step1Body') },
-              { title: t('service.step2Title'), body: t('service.step2Body') },
-              { title: t('service.step3Title'), body: t('service.step3Body') },
-            ]}
-          />
 
           <ServiceActionBar
             busy={busy}
@@ -263,6 +252,17 @@ export default function ServicePage() {
                 });
               })();
             }}
+          />
+          </header>
+
+          <GuideCard
+            title={t('service.aboutTitle')}
+            body={t('service.aboutBody')}
+            steps={[
+              { title: t('service.step1Title'), body: t('service.step1Body') },
+              { title: t('service.step2Title'), body: t('service.step2Body') },
+              { title: t('service.step3Title'), body: t('service.step3Body') },
+            ]}
           />
 
           <ServiceResourceSummary service={service} id={id} />
@@ -351,20 +351,7 @@ function ServiceActionBar({
 }) {
   const { t } = useI18n();
   return (
-    <Card className="mb-6 p-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <button onClick={onDeploy} disabled={busy} className="btn-primary">
-          {t('service.deploy')}
-        </button>
-        <button onClick={onStart} disabled={busy} className="btn-ghost">
-          {t('service.start')}
-        </button>
-        <button onClick={onStop} disabled={busy} className="btn-ghost">
-          {t('service.stop')}
-        </button>
-        <button onClick={onRestart} disabled={busy} className="btn-ghost">
-          {t('service.restart')}
-        </button>
+    <div className="flex items-center gap-2">
         <button
           onClick={onTerminal}
           disabled={service.status !== 'RUNNING'}
@@ -377,14 +364,25 @@ function ServiceActionBar({
         >
           {t('service.terminal')}
         </button>
-        <button onClick={onSetup} className="btn-ghost">
-          {t('setup.button')}
+        <button onClick={onDeploy} disabled={busy} className="btn-primary">
+          {t('service.deploy')}
         </button>
-        <button onClick={onDelete} disabled={busy} className="btn-danger ml-auto">
-          {t('service.delete')}
-        </button>
-      </div>
-    </Card>
+        <ActionMenu
+          items={[
+            { label: t('service.start'), onClick: onStart, disabled: busy },
+            { label: t('service.stop'), onClick: onStop, disabled: busy },
+            { label: t('service.restart'), onClick: onRestart, disabled: busy },
+            { label: t('setup.button'), onClick: onSetup, separated: true },
+            {
+              label: t('service.delete'),
+              onClick: onDelete,
+              disabled: busy,
+              danger: true,
+              separated: true,
+            },
+          ]}
+        />
+    </div>
   );
 }
 
@@ -2065,49 +2063,8 @@ function BuildLogStream({ deploymentId }: { deploymentId: string }) {
 
 function LogViewer({ id }: { id: string }) {
   const { t } = useI18n();
-  const [lines, setLines] = useState<string[]>([]);
-  const [streaming, setStreaming] = useState(false);
-  const ctrl = useRef<AbortController | null>(null);
+  const { lines, streaming, start, stop, clear } = useServiceLogs(id, t('service.logsEnded'));
   const boxRef = useRef<HTMLPreElement>(null);
-
-  const stop = useCallback(() => {
-    ctrl.current?.abort();
-    ctrl.current = null;
-    setStreaming(false);
-  }, []);
-
-  const start = useCallback(async () => {
-    ctrl.current?.abort();
-    const ac = new AbortController();
-    ctrl.current = ac;
-    setLines([]);
-    setStreaming(true);
-    try {
-      const res = await streamServiceLogs(id, ac.signal);
-      const reader = res.body!.getReader();
-      const decoder = new TextDecoder();
-      let buf = '';
-      for (;;) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buf += decoder.decode(value, { stream: true });
-        const parts = buf.split('\n');
-        buf = parts.pop() ?? '';
-        if (parts.length) {
-          setLines((prev) => [...prev, ...parts].slice(-1000));
-        }
-      }
-      if (buf.trim()) setLines((prev) => [...prev, buf].slice(-1000));
-      setLines((prev) => [...prev, t('service.logsEnded')]);
-    } catch {
-      // aborted by user or stream error — nothing to surface
-    } finally {
-      if (ctrl.current === ac) ctrl.current = null;
-      setStreaming(false);
-    }
-  }, [id, t]);
-
-  useEffect(() => () => ctrl.current?.abort(), []);
 
   useEffect(() => {
     const el = boxRef.current;
@@ -2117,7 +2074,7 @@ function LogViewer({ id }: { id: string }) {
   return (
     <div>
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">
+        <h2 className="text-sm font-semibold text-white">
           {t('service.logs')}
         </h2>
         <div className="flex items-center gap-2">
@@ -2126,12 +2083,12 @@ function LogViewer({ id }: { id: string }) {
               {t('service.logsStop')}
             </button>
           ) : (
-            <button onClick={start} className="btn-primary py-1.5">
+            <button onClick={() => void start()} className="btn-primary py-1.5">
               {t('service.logsStart')}
             </button>
           )}
           <button
-            onClick={() => setLines([])}
+            onClick={clear}
             disabled={lines.length === 0}
             className="text-xs text-neutral-400 transition-colors hover:text-white disabled:opacity-40"
           >

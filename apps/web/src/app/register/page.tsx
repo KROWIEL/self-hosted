@@ -54,7 +54,7 @@ function RegisterForm() {
       <div className="w-full max-w-sm animate-fade-up">
         <div className="mb-8 flex flex-col items-center text-center">
           <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-500 shadow-glow">
-            <span className="h-4 w-4 rounded-md bg-white/90" />
+            <span className="h-4 w-4 rounded-md bg-snow/90" />
           </span>
           <h1 className="text-2xl font-bold tracking-tight text-white">
             {t('register.title')}

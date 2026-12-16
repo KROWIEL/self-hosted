@@ -352,7 +352,7 @@ function TwoFactorCard({
               width={176}
               height={176}
               unoptimized
-              className="h-44 w-44 rounded-lg bg-white p-2"
+              className="h-44 w-44 rounded-lg bg-snow p-2"
             />
             <div className="w-full text-center">
               <p className="text-xs text-neutral-500">

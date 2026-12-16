@@ -94,7 +94,6 @@ function AuditContent() {
       <PageHeader title={t('audit.title')} subtitle={t('audit.subtitle')} />
 
       <GuideCard
-        storageKey="audit"
         title={t('audit.aboutTitle')}
         body={t('audit.aboutBody')}
       />

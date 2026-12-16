@@ -154,7 +154,6 @@ function PreviewsContent() {
       />
 
       <GuideCard
-        storageKey="previews"
         title={t('previews.aboutTitle')}
         body={t('previews.aboutBody')}
       />

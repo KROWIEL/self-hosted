@@ -190,7 +190,6 @@ function EmailContent() {
       <PageHeader title={t('email.title')} subtitle={t('email.subtitle')} />
 
       <GuideCard
-        storageKey="email"
         title={t('email.aboutTitle')}
         body={t('email.aboutBody')}
       />

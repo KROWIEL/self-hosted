@@ -13,7 +13,7 @@ export default function Home() {
       </div>
       <div className="animate-fade-up">
         <span className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-500 shadow-glow">
-          <span className="h-5 w-5 rounded-lg bg-white/90" />
+          <span className="h-5 w-5 rounded-lg bg-snow/90" />
         </span>
         <h1 className="text-5xl font-bold tracking-tight">
           <span className="text-gradient">Self-Hosted</span> PaaS

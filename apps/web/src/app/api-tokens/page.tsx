@@ -160,7 +160,7 @@ function ApiTokensContent() {
       />
 
       <GuideCard
-        storageKey="api-tokens"
+        empty={!loading && rows.length === 0}
         title={t('apiTokens.aboutTitle')}
         body={t('apiTokens.aboutBody')}
       />

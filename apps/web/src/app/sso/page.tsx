@@ -102,7 +102,6 @@ function SsoContent() {
       <PageHeader title={t('sso.title')} subtitle={t('sso.subtitle')} />
 
       <GuideCard
-        storageKey="sso"
         title={t('sso.aboutTitle')}
         body={t('sso.aboutBody')}
       />

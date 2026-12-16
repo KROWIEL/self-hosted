@@ -179,7 +179,7 @@ function CertificatesContent() {
       <PageHeader title={t('certs.title')} subtitle={t('certs.subtitle')} />
 
       <GuideCard
-        storageKey="certificates"
+        empty={!loading && domains.length === 0}
         title={t('certs.aboutTitle')}
         body={t('certs.aboutBody')}
       />

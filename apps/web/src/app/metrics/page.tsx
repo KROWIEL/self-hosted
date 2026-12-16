@@ -82,7 +82,6 @@ function MetricsContent() {
       <PageHeader title={t('metricsHistory.title')} subtitle={t('metricsHistory.subtitle')} />
 
       <GuideCard
-        storageKey="metrics"
         title={t('metricsHistory.aboutTitle')}
         body={t('metricsHistory.aboutBody')}
       />
@@ -130,7 +129,7 @@ function MetricsContent() {
         <div className="grid gap-6 lg:grid-cols-1">
           <MetricChart
             title={t('metricsHistory.cpu')}
-            color="#6366f1"
+            color="#0ea5e9"
             points={points.map((p) => ({ ts: p.ts, value: p.cpuPct }))}
           />
           <MetricChart

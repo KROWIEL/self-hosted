@@ -132,7 +132,7 @@ function InvitesContent() {
       <PageHeader title={t('invites.title')} subtitle={t('invites.subtitle')} />
 
       <GuideCard
-        storageKey="invites"
+        empty={!loading && rows.length === 0}
         title={t('invites.aboutTitle')}
         body={t('invites.aboutBody')}
       />
